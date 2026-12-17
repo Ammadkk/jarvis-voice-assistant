@@ -1,0 +1,29 @@
+# Routines: say "work mode" (or "start work mode") and Jarvis runs the steps in order.
+# Each step is one tool and its arguments. See all tools with:  python -m jarvis --list-tools
+
+work mode:
+  say: Work mode on. Let's get it done.
+  steps:
+    - open_app: {name: visual studio code}
+    - open_app: {name: slack}
+    - open_website: {site: gmail}
+    - set_volume: {level: 30}
+
+focus mode:
+  say: Focus mode. I muted the sound and set a 25 minute timer.
+  steps:
+    - mute: {on: true}
+    - set_timer: {minutes: 25, label: focus}
+
+break time:
+  say: Enjoy your break. I'll call you back in 10 minutes.
+  steps:
+    - media_control: {action: play_pause}
+    - set_reminder: {text: get back to work, minutes: 10}
+
+good night:
+  say: Good night.
+  steps:
+    - close_app: {name: chrome}
+    - set_volume: {level: 20}
+    - lock_pc: {}

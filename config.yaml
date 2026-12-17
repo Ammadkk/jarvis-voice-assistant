@@ -1,0 +1,49 @@
+# Jarvis settings. Anything left out uses the defaults in jarvis/config.py.
+
+assistant_name: Jarvis
+
+hotkeys:
+  listen: ctrl+alt+j   # press, speak, pause: it stops by itself. Press again to stop early.
+  type: ctrl+alt+k     # jump to the text box
+  abort: esc           # stop the current task / stop talking
+
+wake_word:
+  enabled: true       # true = say "Hey Jarvis" instead of pressing the hotkey (uses a little CPU all the time)
+  model: hey_jarvis
+  threshold: 0.5
+
+stt:
+  # Offline Whisper on ONNX Runtime. small.en is much more accurate (~3 s per command on this CPU).
+  # For faster but less accurate: model: whisper-base and delete the quantization line (~1 s).
+  model: onnx-community/whisper-small.en
+  quantization: int8
+  language: en
+  vad: silero          # neural voice detector: knows a pause from the end of a sentence. "energy" = old loudness check
+  silence_seconds: 1.5 # how long a pause ends your command. Lower = snappier, higher = more room to think
+  max_seconds: 15
+
+tts:
+  enabled: true
+  rate: 1              # -10 (slow) .. 10 (fast)
+  voice: ""            # part of a voice name, e.g. "Zira" or "David" (python -m jarvis --list-voices)
+
+brain:
+  max_steps: 8
+  local:               # free, offline: Ollama
+    enabled: true
+    host: http://localhost:11434
+    model: qwen2.5:3b         # best small tool-caller in our tests; llama3.2:3b also works
+    fallback_model: llama3.2:3b
+    keep_alive: 2h            # keep the model in RAM (~2.5 GB) so replies stay fast; a cold load takes ~1.5 min
+    timeout: 120
+    num_ctx: 4096
+  gemini:              # free tier, needs GEMINI_API_KEY in .env (aistudio.google.com/apikey)
+    enabled: true
+    model: gemini-flash-lite-latest   # or gemini-flash-latest (smarter, smaller free quota)
+    daily_limit: 200                  # Jarvis stops itself before this many requests per day
+    allow_screenshots: true           # false = never send your screen to Google
+    max_image_width: 1280
+
+safety:
+  confirm_dangerous: true    # ask before shutdown, sleep, tidying files...
+  abort_on_mouse_move: true  # grabbing the mouse stops an AI task
